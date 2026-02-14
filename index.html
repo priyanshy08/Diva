@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise</title>
+    <style>
+        body {
+            background-color: #fff0f3;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        #loader-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff0f3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .heart-loader {
+            font-size: 50px;
+            color: #ff4b6e;
+            animation: beat 1s infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 75, 110, 0.2);
+            max-width: 450px;
+            width: 90%;
+            z-index: 10;
+        }
+
+        h2 { color: #ff4b6e; margin-bottom: 10px; }
+        p { color: #555; margin-bottom: 20px; }
+
+        input {
+            padding: 12px;
+            border: 2px solid #ffb3c1;
+            border-radius: 8px;
+            width: 80%;
+            margin-bottom: 15px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #ff4b6e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff758f;
+            transform: scale(1.05);
+        }
+
+        .final-btn {
+            background-color: #9d4edd;
+            margin-top: 10px;
+        }
+
+        #reward-image {
+            margin-top: 20px;
+            width: 100%;
+            max-height: none;
+            object-fit: contain;
+            border-radius: 15px;
+            display: none;
+            animation: popIn 0.6s ease-out;
+        }
+
+        .heart-rain {
+            position: fixed;
+            top: -10%;
+            color: #ff4b6e;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="mysong.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="loader-overlay">
+        <div class="heart-loader">❤️</div>
+        <p>Preparing your surprise...</p>
+    </div>
+
+    <div class="container">
+        <h2 id="header-message">Ready for a surprise?</h2>
+        <p id="question-text">Answer the questions to unlock memories.</p>
+        
+        <div id="quiz-area">
+            <input type="text" id="answer-input" placeholder="Type answer here..." style="display:none;">
+            <br>
+            <button id="action-btn" onclick="handleLogic()">Start Quiz</button>
+        </div>
+
+        <img id="reward-image" src="" alt="Special Memory">
+    </div>
+
+    <script>
+        const YOUTUBE_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; 
+
+        const quizData = [
+            {
+                message: "Do you want to see an angel?",
+                question: "Where did we first meet?",
+                answer: "Get Together", 
+                photo: "photo1.jpg" 
+            },
+            {
+                message: "Perfect! Want to see her smile?",
+                question: "What was the seat/coach/train no. 🙂?",
+                answer: "29/A1/14236",
+                photo: "photo2.jpg"
+            },
+            {
+                message: "Want to see moon?",
+                question: "Her DOB in (dd/mm/yyyy)?",
+                answer: "12052000",
+                photo: "photo3.jpg"
+            },
+            {
+                message: "Want to see the prettiest girl?",
+                question: "Where did we eat together for the first time?",
+                answer: "Sharma Bhojnalaya",
+                photo: "photo4.jpg"
+            },
+            {
+                message: "Want to see her with her dog?",
+                question: "What did we order on our first visit to capsicum?",
+                answer: "White Sauce Pasta, Babycorn",
+                photo: "photo5.jpg"
+            },
+            {
+                message: "Want to see her ticktock star era?",
+                question: "Who is the luckiest guy in the world?",
+                answer: "Priyansh",
+                photo: "photo6.jpg"
+            }
+        ];
+
+        let imagesLoaded = 0;
+        function preloadImages() {
+            quizData.forEach(item => {
+                const img = new Image();
+                img.src = item.photo;
+                img.onload = img.onerror = () => {
+                    imagesLoaded++;
+                    if (imagesLoaded === quizData.length) {
+                        setTimeout(() => document.getElementById("loader-overlay").style.display = "none", 1000);
+                    }
+                };
+            });
+        }
+        preloadImages();
+
+        let currentStep = -1;
+
+        function handleLogic() {
+            const inputField = document.getElementById("answer-input");
+            const btn = document.getElementById("action-btn");
+            const img = document.getElementById("reward-image");
+            const music = document.getElementById("bg-music");
+
+            if (currentStep === -1) {
+                // START MUSIC HERE
+                music.play().catch(e => console.log("Audio play failed, user interaction needed."));
+                
+                currentStep = 0;
+                inputField.style.display = "inline-block";
+                updateDisplay();
+                btn.innerText = "Submit Answer";
+                return;
+            }
+
+            const userAnswer = inputField.value.trim().toLowerCase();
+            const correctAnswer = quizData[currentStep].answer.toLowerCase();
+
+            if (userAnswer === correctAnswer) {
+                createHeartRain();
+                img.src = quizData[currentStep].photo;
+                img.style.display = "block";
+                
+                currentStep++;
+                inputField.value = "";
+                
+                if (currentStep < quizData.length) {
+                    btn.innerText = "Next Question";
+                    btn.onclick = () => {
+                        updateDisplay();
+                        btn.innerText = "Submit Answer";
+                        btn.onclick = handleLogic;
+                    };
+                } else {
+                    document.getElementById("header-message").innerText = "Happy Valentine's Day!";
+                    document.getElementById("question-text").innerText = "I have one more surprise for you...";
+                    document.getElementById("quiz-area").innerHTML = `
+                        <button class="final-btn" onclick="window.open('${YOUTUBE_URL}', '_blank')">
+                            Click for a Surprise! 🎵
+                        </button>
+                    `;
+                }
+            } else {
+                alert("Incorrect! Hint: It's for you! ❤️");
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById("header-message").innerText = quizData[currentStep].message;
+            document.getElementById("question-text").innerText = quizData[currentStep].question;
+            document.getElementById("reward-image").style.display = "none";
+        }
+
+        function createHeartRain() {
+            for (let i = 0; i < 35; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-rain';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 5000);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
